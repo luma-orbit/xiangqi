@@ -6,7 +6,7 @@
 class SoundManager {
   constructor() {
     this.enabled = true;
-    this.voiceEnabled = false;
+    this.voiceEnabled = true;
     this.ctx = null;
   }
 
@@ -141,7 +141,7 @@ class SoundManager {
   }
 
   speak(text) {
-    if (!this.voiceEnabled) return;
+    if (!text || !this.enabled || !this.voiceEnabled) return;
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();

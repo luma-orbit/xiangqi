@@ -382,6 +382,47 @@ export function formatMoveNotation(boardBefore, move) {
   return `${prefix}${action}${targetStr}`;
 }
 
+/**
+ * 根据落子记录生成适老提示与语音播报文案
+ * 普通走子（未吃子且未将军）返回空字符串，绝不误报「吃」
+ */
+export function formatMoveAnnouncement(moveEntry, inCheck, mode = 'ai') {
+  if (!moveEntry) return { toast: '', voice: '', tone: '' };
+  const captured = moveEntry.captured;
+  if (captured) {
+    const victimName = PIECE_NAMES[captured.side]?.[captured.type] ?? '';
+    const prefix =
+      mode === 'pvp'
+        ? moveEntry.side === SIDE.RED
+          ? '红方'
+          : '黑方'
+        : moveEntry.side === SIDE.BLACK
+          ? '黑方'
+          : '';
+    const base = `${prefix}吃${victimName}`;
+    if (inCheck) {
+      return {
+        toast: `${base}！将军！`,
+        voice: `${base}，将军`,
+        tone: 'check',
+      };
+    }
+    return {
+      toast: `${base}！`,
+      voice: base,
+      tone: moveEntry.side === SIDE.BLACK && mode === 'ai' ? 'ai-cap' : 'info',
+    };
+  }
+  if (inCheck) {
+    return {
+      toast: '将军！',
+      voice: mode === 'ai' && moveEntry.side === SIDE.BLACK ? '黑方将军' : '将军',
+      tone: 'check',
+    };
+  }
+  return { toast: '', voice: '', tone: '' };
+}
+
 export function hasAttackingMaterial(board) {
   for (let r = 0; r < ROWS; r += 1) {
     for (let c = 0; c < COLS; c += 1) {

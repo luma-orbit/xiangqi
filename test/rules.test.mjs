@@ -11,6 +11,7 @@ import {
   applyMove,
   isKingsFacing,
   formatMoveNotation,
+  formatMoveAnnouncement,
   boardHash,
   serializeState,
   deserializeState,
@@ -276,6 +277,44 @@ test('状态序列化与反序列化往返一致', () => {
   assert.equal(restored.moveCount, 1);
   assert.equal(restored.turn, SIDE.BLACK);
   assert.equal(restored.lastMove.notation, '炮二平五');
+});
+
+test('适老播报文案：区分吃子名称与黑方前缀，普通走子绝不误报「吃」', () => {
+  // 普通走子（未吃子且未将军）
+  assert.deepEqual(
+    formatMoveAnnouncement({ side: SIDE.RED, captured: null }, false, 'ai'),
+    { toast: '', voice: '', tone: '' }
+  );
+
+  // 玩家（红方）吃黑马
+  assert.deepEqual(
+    formatMoveAnnouncement({ side: SIDE.RED, captured: { side: SIDE.BLACK, type: 'H' } }, false, 'ai'),
+    { toast: '吃马！', voice: '吃马', tone: 'info' }
+  );
+
+  // 电脑（黑方）吃红马
+  assert.deepEqual(
+    formatMoveAnnouncement({ side: SIDE.BLACK, captured: { side: SIDE.RED, type: 'H' } }, false, 'ai'),
+    { toast: '黑方吃马！', voice: '黑方吃马', tone: 'ai-cap' }
+  );
+
+  // 红方吃黑车并将军
+  assert.deepEqual(
+    formatMoveAnnouncement({ side: SIDE.RED, captured: { side: SIDE.BLACK, type: 'R' } }, true, 'ai'),
+    { toast: '吃车！将军！', voice: '吃车，将军', tone: 'check' }
+  );
+
+  // 电脑（黑方）无吃子将军
+  assert.deepEqual(
+    formatMoveAnnouncement({ side: SIDE.BLACK, captured: null }, true, 'ai'),
+    { toast: '将军！', voice: '黑方将军', tone: 'check' }
+  );
+
+  // 双人同屏红方吃黑炮
+  assert.deepEqual(
+    formatMoveAnnouncement({ side: SIDE.RED, captured: { side: SIDE.BLACK, type: 'C' } }, false, 'pvp'),
+    { toast: '红方吃炮！', voice: '红方吃炮', tone: 'info' }
+  );
 });
 
 console.log(`\n全部通过：${passed} 组测试`);

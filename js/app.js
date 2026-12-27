@@ -12,6 +12,7 @@ import {
   createInitialState,
   getLegalMoves,
   applyMove,
+  formatMoveAnnouncement,
   findKing,
   deserializeState,
 } from './rules.js';
@@ -19,17 +20,18 @@ import { chooseBestMove } from './ai.js';
 import { sound } from './sound.js';
 
 const STORAGE_KEY = 'xiangqi_elder_v1';
+const SETTINGS_VERSION = 2;
 const MAX_UNDO_STORED = 60;
 
-const CELL = 58;
-const PAD_X = 38;
-const PAD_Y = 39;
-const PIECE_R = 25.5;
+const CELL = 60;
+const PAD_X = 30;
+const PAD_Y = 30;
+const PIECE_R = 27;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const DIFF_LABELS = {
   easy: '休闲',
-  normal: '适中',
+  normal: '有来有回',
   hard: '高手',
 };
 
@@ -69,6 +71,8 @@ const ui = {
   deskGuideNote: document.getElementById('desk-guide-note'),
   deskDiffRow: document.getElementById('desk-diff-row'),
   sheetDiffRow: document.getElementById('sheet-diff-row'),
+  mobileDiffPills: document.getElementById('mobile-diff-pills'),
+  mobilePvpState: document.getElementById('mobile-pvp-state'),
   historyList: document.getElementById('history-list'),
   historyModalList: document.getElementById('history-modal-list'),
 
@@ -95,9 +99,9 @@ const ui = {
 
 const defaultSettings = {
   mode: 'ai', // 'ai' | 'pvp'
-  difficulty: 'easy', // 'easy' | 'normal' | 'hard'
+  difficulty: 'normal', // 'easy' | 'normal' | 'hard'
   sound: true,
-  voice: false,
+  voice: true,
   showHints: true,
   flipped: false,
 };
@@ -150,6 +154,7 @@ function saveToStorage() {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
+        settingsVersion: SETTINGS_VERSION,
         state,
         undoStack: trimmedUndo,
         settings,
@@ -172,12 +177,17 @@ function loadFromStorage() {
         mode: data.settings.mode === 'pvp' ? 'pvp' : 'ai',
         difficulty: ['easy', 'normal', 'hard'].includes(data.settings.difficulty)
           ? data.settings.difficulty
-          : 'easy',
+          : 'normal',
         sound: Boolean(data.settings.sound),
-        voice: Boolean(data.settings.voice),
+        voice: data.settings.voice !== undefined ? Boolean(data.settings.voice) : true,
         showHints: data.settings.showHints !== false,
         flipped: Boolean(data.settings.flipped),
       };
+      // 旧版本存档迁移一次：默认开启语音播报并切换到「有来有回」
+      if (data.settingsVersion !== SETTINGS_VERSION) {
+        settings.voice = true;
+        settings.difficulty = 'normal';
+      }
     }
     const restored = deserializeState(data.state);
     if (restored) {
@@ -268,10 +278,10 @@ function drawBoardLines(svg) {
 
   // 外框双线
   el('rect', {
-    x: left - 8,
-    y: top - 8,
-    width: right - left + 16,
-    height: bottom - top + 16,
+    x: left - 7,
+    y: top - 7,
+    width: right - left + 14,
+    height: bottom - top + 14,
     fill: 'none',
     stroke: '#4b2d13',
     'stroke-width': 3.2,
@@ -338,7 +348,7 @@ function drawBoardLines(svg) {
     'text-anchor': 'middle',
     'dominant-baseline': 'central',
     fill: '#5c3818',
-    'font-size': 30,
+    'font-size': 31,
     'font-weight': 700,
     'font-family': '"Kaiti SC", "STKaiti", "Noto Serif SC", "PingFang SC", serif',
     'letter-spacing': '0.18em',
@@ -517,7 +527,7 @@ function drawPieces(svg) {
         'text-anchor': 'middle',
         'dominant-baseline': 'central',
         fill: mainColor,
-        'font-size': 31,
+        'font-size': 34,
         'font-weight': 800,
         'font-family': '"Kaiti SC", "STKaiti", "Noto Serif SC", "PingFang SC", serif',
       }, body);
@@ -557,7 +567,7 @@ function drawMoveIndicators(svg) {
       el('circle', {
         cx: x,
         cy: y,
-        r: 9.2,
+        r: 9.8,
         fill: '#16a34a',
         stroke: '#ffffff',
         'stroke-width': 2.6,
@@ -767,6 +777,8 @@ function syncUI() {
   });
   ui.deskDiffRow.hidden = settings.mode !== 'ai';
   ui.sheetDiffRow.hidden = settings.mode !== 'ai';
+  if (ui.mobileDiffPills) ui.mobileDiffPills.hidden = settings.mode !== 'ai';
+  if (ui.mobilePvpState) ui.mobilePvpState.hidden = settings.mode === 'ai';
 
   // 开关同步
   document.querySelectorAll('[data-setting]').forEach((input) => {
@@ -846,16 +858,19 @@ function performMove(move) {
     } else {
       showToast('和棋', 'info', 1400);
     }
-  } else if (state.inCheck) {
-    sound.playCheck();
-    sound.speak('将军');
-    showToast('将军！', 'check', 1200);
-  } else if (state.lastMove?.captured) {
-    sound.playCapture();
-    sound.speak('吃');
-    showToast('吃！', 'info', 720);
   } else {
-    sound.playMove();
+    const ann = formatMoveAnnouncement(state.lastMove, state.inCheck, settings.mode);
+    if (state.inCheck) {
+      sound.playCheck();
+    } else if (state.lastMove?.captured) {
+      sound.playCapture();
+    } else {
+      sound.playMove();
+    }
+    if (ann.voice) sound.speak(ann.voice);
+    if (ann.toast) {
+      showToast(ann.toast, ann.tone || 'info', state.inCheck ? 1300 : 950);
+    }
   }
 
   saveToStorage();
@@ -889,7 +904,7 @@ function scheduleAIMove() {
     } else {
       syncUI();
     }
-  }, 360);
+  }, 560);
 }
 
 function handleCellClick(r, c) {
@@ -1032,7 +1047,11 @@ function bindEvents() {
   ui.btnSoundTop.addEventListener('click', () => {
     settings.sound = !settings.sound;
     sound.enabled = settings.sound;
+    sound.voiceEnabled = settings.voice;
     if (settings.sound) sound.playSelect();
+    else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
     saveToStorage();
     syncUI();
   });
@@ -1046,6 +1065,7 @@ function bindEvents() {
       cancelAI();
       saveToStorage();
       syncUI();
+      showToast(nextMode === 'ai' ? '已切回人机对弈' : '已切换双人同屏', 'info', 900);
       if (settings.mode === 'ai' && state.status === 'playing' && state.turn === SIDE.BLACK) {
         scheduleAIMove();
       }
@@ -1055,9 +1075,13 @@ function bindEvents() {
   // 难度切换
   document.querySelectorAll('[data-diff]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      settings.difficulty = btn.dataset.diff;
+      const nextDiff = btn.dataset.diff;
+      if (nextDiff === settings.difficulty) return;
+      settings.difficulty = nextDiff;
+      sound.playSelect();
       saveToStorage();
       syncUI();
+      showToast(`已切换：${DIFF_LABELS[nextDiff]}`, 'info', 850);
     });
   });
 

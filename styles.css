@@ -59,17 +59,97 @@ button:disabled {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: max(6px, env(safe-area-inset-top)) 8px 0;
+  padding: max(4px, env(safe-area-inset-top)) 0 0;
 }
 
 .topbar {
-  height: 44px;
+  height: 38px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  padding: 0 8px;
+  margin-bottom: 4px;
+}
+
+.mode-pill.desktop-only-pill {
+  display: none;
+}
+
+.mobile-diff-bar {
+  height: 36px;
+  flex-shrink: 0;
+  margin: 0 8px 4px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgba(56, 36, 15, 0.05);
+  display: flex;
+  align-items: center;
+}
+
+.diff-bar-inner,
+.diff-bar-pvp {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.diff-bar-inner[hidden],
+.diff-bar-pvp[hidden] {
+  display: none;
+}
+
+.diff-bar-pvp {
+  justify-content: space-between;
+}
+
+.diff-bar-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.diff-pills {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.diff-pills button {
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-warm);
+  color: #463220;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.diff-pills button.active {
+  background: #8c2f1f;
+  border-color: #772517;
+  color: #fff8ee;
+  box-shadow: 0 2px 6px rgba(140, 47, 31, 0.22);
+}
+
+.diff-switch-ai {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #8c2f1f;
+  background: #8c2f1f;
+  color: #fff8ee;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .brand {
@@ -164,7 +244,7 @@ button:disabled {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .player-strip {
@@ -173,19 +253,20 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 11px;
-  border-radius: 12px;
+  margin: 0 8px;
+  padding: 0 10px;
+  border-radius: 11px;
   background: var(--panel);
   border: 1px solid var(--border);
   box-shadow: 0 2px 8px rgba(56, 36, 15, 0.06);
 }
 
 .strip-top {
-  height: 40px;
+  height: 34px;
 }
 
 .strip-bottom {
-  height: 48px;
+  height: 40px;
   border-color: #d0b78f;
   background: linear-gradient(180deg, #fffdf8, #faf3e5);
 }
@@ -325,6 +406,8 @@ button:disabled {
 }
 
 .board-frame-wrap {
+  width: 100%;
+  padding: 0 2px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -333,14 +416,14 @@ button:disabled {
 
 .board-frame {
   position: relative;
-  width: min(100%, calc((100dvh - 246px) * 0.9));
-  padding: 7px;
-  border-radius: 15px;
+  width: min(100%, calc((100dvh - 236px) * 0.9));
+  padding: 4px;
+  border-radius: 10px;
   background: linear-gradient(155deg, var(--wood-frame-1) 0%, var(--wood-frame-2) 100%);
-  border: 1.5px solid #47290e;
+  border: 1px solid #47290e;
   box-shadow:
     inset 0 1px 0 rgba(255, 224, 178, 0.28),
-    0 10px 24px rgba(54, 32, 12, 0.28);
+    0 8px 20px rgba(54, 32, 12, 0.26);
 }
 
 #board-svg {
@@ -375,6 +458,13 @@ button:disabled {
 .board-toast.info {
   background: rgba(51, 33, 16, 0.92);
   border-color: #e5c68f;
+  font-size: 21px;
+  letter-spacing: 0.06em;
+}
+
+.board-toast.ai-cap {
+  background: rgba(31, 41, 55, 0.94);
+  border-color: #f59e0b;
   font-size: 21px;
   letter-spacing: 0.06em;
 }
@@ -425,11 +515,11 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  padding: 8px 2px max(10px, env(safe-area-inset-bottom));
+  padding: 6px 8px max(8px, env(safe-area-inset-bottom));
 }
 
 .dock-btn {
-  min-height: 56px;
+  min-height: 54px;
   padding: 6px 4px;
   border-radius: 14px;
   border: 1px solid #d4bea0;
@@ -830,12 +920,14 @@ button:disabled {
 
 /* ==================== 小屏手机微调（如 iPhone SE 375×667） ==================== */
 @media (max-height: 700px) and (max-width: 879px) {
-  .topbar { height: 40px; margin-bottom: 4px; }
-  .strip-top { height: 36px; }
-  .strip-bottom { height: 42px; }
-  .bottom-dock { padding: 6px 2px max(8px, env(safe-area-inset-bottom)); }
-  .dock-btn { min-height: 52px; font-size: 13px; }
-  .board-frame { width: min(100%, calc((100dvh - 216px) * 0.9)); padding: 6px; }
+  .topbar { height: 34px; margin-bottom: 3px; }
+  .mobile-diff-bar { height: 32px; margin-bottom: 3px; }
+  .diff-pills button { height: 24px; font-size: 12px; }
+  .strip-top { height: 30px; }
+  .strip-bottom { height: 36px; }
+  .bottom-dock { padding: 5px 8px max(6px, env(safe-area-inset-bottom)); }
+  .dock-btn { min-height: 48px; font-size: 13px; }
+  .board-frame { width: min(100%, calc((100dvh - 208px) * 0.9)); padding: 3px; }
 }
 
 /* ==================== 桌面端双栏布局（>= 880px） ==================== */
@@ -845,14 +937,23 @@ button:disabled {
     max-height: none;
     min-height: 100vh;
     overflow: visible;
-    max-width: 1020px;
+    max-width: 1080px;
     margin: 0 auto;
-    padding: 14px 24px 18px;
+    padding: 12px 24px 16px;
   }
 
   .topbar {
     height: auto;
+    padding: 0;
     margin-bottom: 10px;
+  }
+
+  .mode-pill.desktop-only-pill {
+    display: inline-flex;
+  }
+
+  .mobile-diff-bar {
+    display: none;
   }
 
   .brand h1 {
@@ -870,8 +971,8 @@ button:disabled {
 
   .layout {
     display: grid;
-    grid-template-columns: minmax(380px, 515px) minmax(300px, 1fr);
-    gap: 22px;
+    grid-template-columns: minmax(440px, 565px) minmax(300px, 1fr);
+    gap: 24px;
     align-items: start;
   }
 
@@ -879,10 +980,19 @@ button:disabled {
     gap: 8px;
   }
 
+  .player-strip {
+    margin: 0;
+  }
+
+  .board-frame-wrap {
+    padding: 0;
+  }
+
   .board-frame {
-    width: 100%;
-    padding: 9px;
-    border-radius: 18px;
+    width: min(100%, calc((100vh - 196px) * 0.9));
+    padding: 7px;
+    border-radius: 16px;
+    border-width: 1.5px;
   }
 
   .strip-top {
