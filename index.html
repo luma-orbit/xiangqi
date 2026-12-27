@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5efe2" />
+  <title>中国象棋 · 适老清雅版</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>中国象棋</h1>
+        <button id="btn-mode-pill" class="mode-pill" type="button" aria-label="打开设置切换模式或难度">
+          <span id="mode-pill-text">人机 · 休闲</span>
+        </button>
+      </div>
+      <div class="top-actions">
+        <button id="btn-sound-top" class="top-btn" type="button" aria-label="开关声音">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" opacity="0.9"/>
+            <path class="sound-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path class="sound-mute" d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span id="sound-top-label">声音开</span>
+        </button>
+        <button id="btn-rules-top" class="top-btn" type="button" aria-label="查看象棋走法口诀">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M8 8h8M8 12h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>走法</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="board-stage" aria-label="象棋棋盘区域">
+        <div id="strip-top" class="player-strip strip-top">
+          <div class="strip-identity">
+            <span id="top-emblem" class="emblem b">將</span>
+            <span id="top-name" class="player-name">电脑 · 黑方</span>
+            <span id="top-turn-pill" class="turn-pill" hidden>思考中…</span>
+          </div>
+          <div id="cap-top" class="strip-captured" aria-label="上方吃子"></div>
+        </div>
+
+        <div class="board-frame-wrap">
+          <div class="board-frame">
+            <svg id="board-svg" viewBox="0 0 540 600" role="img" aria-label="九路十行传统中国象棋棋盘"></svg>
+            <div id="board-toast" class="board-toast" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div id="strip-bottom" class="player-strip strip-bottom">
+          <div class="strip-identity">
+            <span id="bottom-emblem" class="emblem r">帥</span>
+            <span id="guide-text" class="guide-text">轮到您走棋</span>
+          </div>
+          <div class="strip-meta">
+            <span id="cap-bottom" class="strip-captured desktop-hide-empty" aria-label="下方吃子"></span>
+            <span id="move-counter" class="move-counter">第 0 回合</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="对弈控制与记录">
+        <div class="card status-card">
+          <div class="status-head">
+            <div class="status-turn">
+              <span id="desk-turn-dot" class="turn-dot r"></span>
+              <span id="desk-turn-title">红方走棋</span>
+            </div>
+            <span id="desk-move-counter" class="counter-chip">第 0 回合</span>
+          </div>
+          <p id="desk-guide-note" class="desk-guide-note">点一下己方棋子，再点绿点就能落子。</p>
+        </div>
+
+        <div class="card action-card">
+          <div class="desk-actions-grid">
+            <button id="desk-undo" class="tactile-btn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 9h10a6 6 0 1 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <span>悔棋</span>
+            </button>
+            <button id="desk-hint" class="tactile-btn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>提示</span>
+            </button>
+            <button id="desk-restart" class="tactile-btn danger-soft" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>重来</span>
+            </button>
+            <button id="desk-rules" class="tactile-btn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+                <path d="M8 8h8M8 12h6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+              </svg>
+              <span>走法</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <div class="field">
+            <span class="field-label">对弈方式</span>
+            <div class="segmented" role="group" aria-label="对弈方式">
+              <button type="button" data-mode="ai">人机对弈</button>
+              <button type="button" data-mode="pvp">双人同屏</button>
+            </div>
+          </div>
+
+          <div class="field" id="desk-diff-row">
+            <span class="field-label">电脑水平</span>
+            <div class="segmented" role="group" aria-label="电脑水平">
+              <button type="button" data-diff="easy">休闲</button>
+              <button type="button" data-diff="normal">适中</button>
+              <button type="button" data-diff="hard">高手</button>
+            </div>
+          </div>
+
+          <div class="toggle-list">
+            <label class="switch-row">
+              <span>木棋音效</span>
+              <input type="checkbox" data-setting="sound" />
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row">
+              <span>语音播报</span>
+              <input type="checkbox" data-setting="voice" />
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row">
+              <span>走法提示点</span>
+              <input type="checkbox" data-setting="showHints" />
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row">
+              <span>棋盘翻转</span>
+              <input type="checkbox" data-setting="flipped" />
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card history-card">
+          <h2 class="card-title">最近走法</h2>
+          <div id="history-list" class="history-list">尚未落子。</div>
+        </div>
+      </aside>
+    </main>
+
+    <nav class="bottom-dock" aria-label="常用操作">
+      <button id="dock-undo" class="dock-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 9h10a6 6 0 1 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span>悔棋</span>
+      </button>
+      <button id="dock-hint" class="dock-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>提示</span>
+      </button>
+      <button id="dock-restart" class="dock-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>重来</span>
+      </button>
+      <button id="dock-settings" class="dock-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="9" cy="7" r="2.2" fill="currentColor"/>
+          <circle cx="15" cy="12" r="2.2" fill="currentColor"/>
+          <circle cx="10" cy="17" r="2.2" fill="currentColor"/>
+        </svg>
+        <span>设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 设置面板（手机底部抽屉 / 桌面弹窗） -->
+  <div id="settings-modal" class="modal-backdrop sheet-backdrop" hidden>
+    <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-head">
+        <h2 id="settings-title">对弈设置</h2>
+        <button class="modal-close" type="button" data-close="settings-modal" aria-label="关闭设置">完成</button>
+      </div>
+
+      <div class="field">
+        <span class="field-label">对弈方式</span>
+        <div class="segmented" role="group" aria-label="对弈方式">
+          <button type="button" data-mode="ai">人机对弈</button>
+          <button type="button" data-mode="pvp">双人同屏</button>
+        </div>
+      </div>
+
+      <div class="field" id="sheet-diff-row">
+        <span class="field-label">电脑水平</span>
+        <div class="segmented segmented-stack" role="group" aria-label="电脑水平">
+          <button type="button" data-diff="easy">休闲 · 容易赢</button>
+          <button type="button" data-diff="normal">适中 · 有来有往</button>
+          <button type="button" data-diff="hard">高手 · 有挑战</button>
+        </div>
+      </div>
+
+      <div class="toggle-list sheet-toggles">
+        <label class="switch-row">
+          <span>木棋音效</span>
+          <input type="checkbox" data-setting="sound" />
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <label class="switch-row">
+          <span>语音播报（将军、吃子）</span>
+          <input type="checkbox" data-setting="voice" />
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <label class="switch-row">
+          <span>走法提示点</span>
+          <input type="checkbox" data-setting="showHints" />
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <label class="switch-row">
+          <span>棋盘翻转（黑方在下）</span>
+          <input type="checkbox" data-setting="flipped" />
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <div class="sheet-footer">
+        <button id="sheet-history-btn" class="secondary-btn" type="button">查看走法记录</button>
+        <button id="sheet-rules-btn" class="secondary-btn" type="button">象棋走法口诀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 走法记录弹窗（手机端查看） -->
+  <div id="history-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+      <div class="modal-head">
+        <h2 id="history-modal-title">走法记录</h2>
+        <button class="modal-close" type="button" data-close="history-modal">关闭</button>
+      </div>
+      <div id="history-modal-list" class="history-list modal-history-list">尚未落子。</div>
+    </div>
+  </div>
+
+  <!-- 确认重新开始弹窗 -->
+  <div id="restart-modal" class="modal-backdrop" hidden>
+    <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="restart-title">
+      <h2 id="restart-title">确定要重新开一局吗？</h2>
+      <p class="modal-desc">当前这盘棋的进度将会清空。</p>
+      <div class="confirm-actions">
+        <button class="big-btn" type="button" data-close="restart-modal">继续下棋</button>
+        <button id="btn-confirm-restart" class="big-btn primary-btn" type="button">重新开始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 走法口诀弹窗 -->
+  <div id="rules-modal" class="modal-backdrop" hidden>
+    <div class="modal rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-head">
+        <h2 id="rules-title">象棋走法口诀</h2>
+        <button class="modal-close" type="button" data-close="rules-modal">知道了</button>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-item">
+          <span class="rule-piece r">帥</span>
+          <div><strong>帅 / 将</strong><p>不出九宫，每次直走一格；双方将帅不能直接照面。</p></div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-piece r">仕</span>
+          <div><strong>仕 / 士</strong><p>守在九宫内，每次斜走一格，护卫将帅。</p></div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-piece r">相</span>
+          <div><strong>相 / 象</strong><p>走「田」字，不过河界；中间有子（塞象眼）不能飞。</p></div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-piece r">傌</span>
+          <div><strong>马</strong><p>走「日」字，八面威风；前一步有子（蹩马腿）不能跳。</p></div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-piece r">俥</span>
+          <div><strong>车</strong><p>横冲直撞，走直线，无阻挡时任意格数都能走。</p></div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-piece r">炮</span>
+          <div><strong>炮</strong><p>走法同车，吃子时必须隔着正好一枚棋子（隔山打牛）。</p></div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-piece r">兵</span>
+          <div><strong>兵 / 卒</strong><p>过河前只能往前走一格；过河后可前、左、右走，不能后退。</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 终局弹窗 -->
+  <div id="gameover-modal" class="modal-backdrop" hidden>
+    <div class="modal confirm-modal gameover-modal" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div id="gameover-badge" class="gameover-badge">恭喜</div>
+      <h2 id="gameover-title">您赢啦！</h2>
+      <p id="gameover-desc" class="modal-desc">绝杀对方，棋艺高超！</p>
+      <div class="gameover-actions">
+        <button id="btn-gameover-undo" class="big-btn" type="button" hidden>悔棋重试</button>
+        <button id="btn-gameover-restart" class="big-btn primary-btn" type="button">再来一局</button>
+        <button class="big-btn ghost-btn" type="button" data-close="gameover-modal">查看棋盘</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
