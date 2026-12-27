@@ -2,6 +2,8 @@
 
 一个专为长辈打造的手机端友好、零外部依赖、开箱即玩的传统 **中国象棋** Web App。大字清晰、单屏零滚动、常用操作直接放在界面底栏，打开就能下。
 
+**在线试玩：https://orbit.limingyue.cloud/xiangqi/**
+
 <p>
   <img src="./docs/screenshot-desktop.png" alt="中国象棋适老清雅版桌面端运行效果" width="72%" />
   <img src="./docs/screenshot-mobile.png" alt="中国象棋适老清雅版移动端运行效果" width="21%" />
